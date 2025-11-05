@@ -1,0 +1,67 @@
+// Prisma schema for YouTube Manager
+
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Channel (chaîne YouTube)
+model Channel {
+  id            String   @id // YouTube channel ID
+  title         String
+  description   String?
+  thumbnailUrl  String?
+  subscriberCount Int?
+  videoCount    Int?
+  customUrl     String?
+  publishedAt   DateTime?
+  addedAt       DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  videos        Video[]
+
+  @@index([title])
+}
+
+// Video
+model Video {
+  id            String   @id // YouTube video ID
+  channelId     String
+  title         String
+  description   String?
+  thumbnailUrl  String?
+  duration      Int?     // Duration in seconds
+  viewCount     Int?
+  likeCount     Int?
+  commentCount  Int?
+  publishedAt   DateTime?
+  addedAt       DateTime @default(now())
+
+  channel       Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  favorite      Boolean  @default(false)
+  watched       Boolean  @default(false)
+  watchedAt     DateTime?
+
+  @@index([channelId])
+  @@index([title])
+  @@index([publishedAt])
+  @@index([favorite])
+  @@index([watched])
+}
+
+// Search history
+model SearchHistory {
+  id          String   @id @default(uuid())
+  query       String
+  filters     String?  // JSON string of filters
+  resultCount Int?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}

@@ -1,0 +1,10 @@
+{
+  "env": {
+    "YOUTUBE_API_KEY": "@youtube_api_key"
+  },
+  "build": {
+    "env": {
+      "YOUTUBE_API_KEY": "@youtube_api_key"
+    }
+  }
+}
